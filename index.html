@@ -127,79 +127,97 @@
   <main class="container">
     <section id="pt-br" lang="pt-BR">
       <h2>Política de Privacidade (Português — Brasil)</h2>
-      <p class="meta">Última atualização: 21 de novembro de 2026 • Aplicativo: WifiMe (<code>com.wifime.app</code>)</p>
+      <p class="meta">Última atualização: 23 de dezembro de 2026 • Aplicativo: WifiMe (<code>com.wifime.app</code>)</p>
 
       <div class="notice">
-        O WifiMe é um aplicativo Android 100% gratuito, sem login, sem anúncios, sem SDKs de analytics e sem backend proprietário. Todos os diagnósticos são processados e armazenados localmente no seu dispositivo.
+        O WifiMe é um aplicativo Android 100% gratuito, sem login, sem anúncios, sem SDKs de analytics, sem telemetria e sem backend proprietário. O histórico é armazenado localmente no seu dispositivo. Alguns diagnósticos iniciados por você fazem consultas DNS e conexões de teste diretamente a servidores públicos de terceiros, que podem observar informações técnicas da conexão, como o seu endereço IP.
       </div>
 
       <h3>1. Dados Armazenados Localmente (Drift / SQLite)</h3>
       <ul>
-        <li>Os resultados de benchmarks DNS, varreduras Wi-Fi manuais, avaliações de Network Score e configurações de tema/idioma são armazenados exclusivamente no banco SQLite local do aparelho (<code>wifime_local.sqlite</code>).</li>
-        <li>O WifiMe <strong>nunca</strong> solicita, lê ou armazena senhas de redes Wi-Fi.</li>
-        <li>Você pode excluir registros individuais ou apagar todo o histórico a qualquer momento na aba <strong>Histórico</strong> do aplicativo, ou desinstalar o app para remover integralmente os dados locais.</li>
+        <li><strong>O que é gravado</strong>: histórico de diagnósticos de conexão, benchmarks DNS, varreduras Wi-Fi, avaliações de Network Score e configurações do aplicativo (tema, idioma, retenção do histórico e preferência da consulta de IP público).</li>
+        <li><strong>Informações de redes</strong>: as varreduras Wi-Fi gravam o nome (SSID) e o identificador (BSSID) das redes encontradas e da rede conectada, além de sinal (RSSI), canal, frequência, largura de banda e tipo de segurança.</li>
+        <li><strong>Medições e análises</strong>: tempos de resposta DNS e de conexão, códigos de erro, tipo de conexão (Wi-Fi, dados móveis etc.), estado de VPN e de DNS Privado, notas calculadas e servidores DNS consultados, incluindo os servidores personalizados que você adicionar. Para identificar se dois diagnósticos foram feitos na mesma rede, o app grava apenas um código derivado (hash) de características técnicas da rede, sem SSID, BSSID ou IP em texto.</li>
+        <li><strong>O que não é gravado</strong>: senhas de Wi-Fi (o WifiMe <strong>nunca</strong> as solicita, lê ou armazena), coordenadas GPS, endereço IP local, gateway e o resultado da consulta de IP público.</li>
+        <li><strong>Onde fica</strong>: no banco SQLite local (<code>wifime_local.sqlite</code>), no armazenamento interno e privado do aplicativo no Android.</li>
+        <li><strong>Retenção</strong>: por padrão, o histórico é mantido até você apagá-lo. Em Configurações, você pode limitar a retenção a 30, 90 ou 365 dias; registros mais antigos são removidos pelo próprio aplicativo.</li>
+        <li><strong>Backup do Android</strong>: o WifiMe declara <code>android:allowBackup="false"</code> no manifesto, desativando o backup automático em nuvem do Android para os dados do aplicativo. Em dispositivos de alguns fabricantes, o Android ainda pode permitir transferência direta entre dispositivos (D2D), apesar dessa configuração; esse comportamento depende do fabricante, da versão do Android e do fluxo de migração. A configuração não apaga cópias de backup criadas anteriormente.</li>
       </ul>
 
       <h3>2. Permissões do Android</h3>
       <ul>
         <li><strong>Localização (<code>ACCESS_FINE_LOCATION</code> e <code>ACCESS_COARSE_LOCATION</code>) e Dispositivos Wi-Fi Próximos (<code>NEARBY_WIFI_DEVICES</code> no Android 13+)</strong>: solicitadas somente quando você toca explicitamente em <em>Escanear Redes Wi-Fi</em>. O Android exige essas permissões para listar redes Wi-Fi próximas (SSID, BSSID, RSSI, canal e frequência). O WifiMe <strong>não</strong> coleta, registra nem transmite coordenadas GPS.</li>
-        <li><strong>Rede e Wi-Fi (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code>)</strong>: usadas para ler propriedades locais da interface de rede, disparar a varredura Wi-Fi manual e realizar testes DNS sob demanda.</li>
+        <li><strong>Rede e Wi-Fi (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code>)</strong>: usadas para ler propriedades locais da interface de rede, disparar a varredura Wi-Fi manual e executar, sob demanda, as consultas DNS e conexões de teste descritas na seção 3.</li>
         <li>O WifiMe atua exclusivamente em modo leitura/diagnóstico e <strong>nunca</strong> altera automaticamente configurações de Wi-Fi ou DNS do Android.</li>
       </ul>
 
       <h3>3. Comunicações Externas Sob Demanda</h3>
+      <p>Todas as comunicações abaixo acontecem <strong>somente quando você inicia a ação correspondente</strong>. Elas são feitas diretamente do seu dispositivo para servidores de terceiros; nenhuma passa por servidores do WifiMe. Como em qualquer conexão de internet, esses servidores, a sua rede, a sua operadora e, se ativa, a sua VPN podem observar informações técnicas da conexão, como o endereço IP público, o horário e o conteúdo técnico da consulta. O WifiMe não controla nem recebe esses dados.</p>
       <ul>
-        <li><strong>Consultas DNS</strong>: ao iniciar o DNS Analyzer, o app envia consultas DNS padrão (UDP/TCP porta 53) para o domínio neutro de teste <code>example.com</code> diretamente aos servidores escolhidos por você (Google, Cloudflare, Quad9, OpenDNS, AdGuard ou servidor personalizado).</li>
-        <li><strong>Consulta Opcional de IP Público</strong>: executada somente quando você toca no botão de consulta na tela de Informações de IP, acessando <code>https://api64.ipify.org?format=json</code>.</li>
+        <li><strong>Consultas DNS (DNS Analyzer)</strong>: o app envia consultas DNS padrão (UDP porta 53, ou TCP porta 53 quando o UDP não está disponível) pedindo o endereço do domínio neutro de teste <code>example.com</code>, diretamente aos servidores dos provedores públicos padrão (Google, Cloudflare, Quad9, OpenDNS e AdGuard) e aos servidores personalizados que você adicionar. Os pacotes não contêm dados pessoais. Os resultados ficam no histórico local.</li>
+        <li><strong>Diagnóstico de Conexão</strong>: ao executar o diagnóstico na tela Início ou Analisar, o app (1) pede ao <strong>DNS configurado no seu Android</strong> (o da sua rede ou operadora, o DNS Privado ou o da VPN, se ativos) os endereços de <code>example.com</code>, <code>wikipedia.org</code> e <code>iana.org</code>, apenas para medir a resolução de nomes, sem acessar esses sites; o servidor DNS configurado pode registrar essas consultas; e (2) abre e fecha conexões TCP de teste com <code>1.1.1.1</code> (Cloudflare) e <code>8.8.8.8</code> (Google) na porta 443, apenas para medir o tempo de conexão. <strong>Nenhum conteúdo é enviado</strong> nessas conexões. Cloudflare e Google podem observar as conexões e o seu endereço IP. Não roda sem conexão nem quando o Android indica portal cativo. Os resultados ficam no histórico local.</li>
+        <li><strong>Consulta Opcional de IP Público</strong>: executada <strong>somente quando você toca explicitamente no botão de consulta</strong> na tela de Informações de IP e confirma o pedido de consentimento (que pode ser dispensado nas Configurações), acessando <code>https://api64.ipify.org?format=json</code>. Esse serviço recebe a requisição e, por natureza, vê o seu endereço IP público, que é a informação exibida. O resultado não é gravado no histórico.</li>
         <li><strong>Apoie o WifiMe (Stripe)</strong>: desativado por padrão. Quando habilitado em builds autorizadas, apenas abre um link externo hospedado pela Stripe no navegador do dispositivo, sem coletar dados de cartão no app e sem conceder benefícios digitais.</li>
       </ul>
 
       <h3>4. Anúncios, Telemetria e Compartilhamento</h3>
       <ul>
-        <li>Não exibimos anúncios e não utilizamos SDKs de rastreamento ou analytics.</li>
-        <li>Não vendemos, alugamos ou compartilhamos dados pessoais com terceiros.</li>
+        <li>Não exibimos anúncios e não utilizamos SDKs de rastreamento, analytics ou telemetria.</li>
+        <li>O WifiMe não vende, aluga nem compartilha com terceiros o histórico ou outros dados armazenados no seu dispositivo. As únicas trocas de dados com terceiros são as comunicações sob demanda da seção 3, nos limites ali descritos.</li>
       </ul>
 
-      <h3>5. Contato e Suporte</h3>
+      <h3>5. Exclusão de Dados</h3>
+      <p>Você pode excluir registros individuais ou apagar todo o histórico a qualquer momento na aba <strong>Histórico</strong> do aplicativo, ou desinstalar o app para remover o banco de dados local do aparelho. O bloqueio de novos backups em nuvem não remove cópias criadas anteriormente. Em alguns dispositivos, transferências diretas entre aparelhos (D2D) ainda podem ocorrer conforme as regras do fabricante (seção 1).</p>
+
+      <h3>6. Contato e Suporte</h3>
       <p>E-mail oficial de suporte e privacidade: <strong>[PENDENTE DE CONFIRMAÇÃO PELO RESPONSÁVEL LEGAL ANTES DA PUBLICAÇÃO]</strong>.</p>
     </section>
 
     <section id="en" lang="en">
       <h2>Privacy Policy (English)</h2>
-      <p class="meta">Last updated: November 21, 2026 • Application: WifiMe (<code>com.wifime.app</code>)</p>
+      <p class="meta">Last updated: December 23, 2026 • Application: WifiMe (<code>com.wifime.app</code>)</p>
 
       <div class="notice">
-        WifiMe is a 100% free Android app with no login, no ads, no analytics SDKs, and no proprietary backend. All diagnostics are processed and stored locally on your device.
+        WifiMe is a 100% free Android app with no login, no ads, no analytics SDKs, no telemetry, and no proprietary backend. Your history is stored locally on your device. Some diagnostics that you start send DNS queries and test connections directly to public third-party servers, which can observe technical information about the connection, such as your IP address.
       </div>
 
       <h3>1. Local Storage (Drift / SQLite)</h3>
       <ul>
-        <li>DNS benchmarks, manual Wi-Fi scan sessions, Network Score diagnostics, and theme/language preferences are stored strictly locally on your device in SQLite (<code>wifime_local.sqlite</code>).</li>
-        <li>WifiMe <strong>never</strong> requests, reads, or stores Wi-Fi network passwords.</li>
-        <li>You can delete individual entries or clear all history at any time from the <strong>History</strong> tab, or uninstall the app to remove all local data.</li>
+        <li><strong>What is stored</strong>: connection diagnostics history, DNS benchmarks, Wi-Fi scans, Network Score assessments, and app settings (theme, language, history retention, and the public IP lookup preference).</li>
+        <li><strong>Network information</strong>: Wi-Fi scans store the name (SSID) and identifier (BSSID) of the networks found and of the connected network, plus signal strength (RSSI), channel, frequency, channel width, and security type.</li>
+        <li><strong>Measurements and analyses</strong>: DNS and connection response times, error codes, connection type (Wi-Fi, mobile data, etc.), VPN and Private DNS state, computed scores, and the DNS servers queried, including any custom servers you add. To tell whether two diagnostics ran on the same network, the app stores only a derived code (hash) of technical network characteristics, without SSID, BSSID, or IP in plain text.</li>
+        <li><strong>What is not stored</strong>: Wi-Fi passwords (WifiMe <strong>never</strong> requests, reads, or stores them), GPS coordinates, local IP address, gateway, and the result of the public IP lookup.</li>
+        <li><strong>Where</strong>: in the local SQLite database (<code>wifime_local.sqlite</code>), in the app's private internal storage on Android.</li>
+        <li><strong>Retention</strong>: by default, history is kept until you delete it. In Settings, you can limit retention to 30, 90, or 365 days; older records are then removed by the app.</li>
+        <li><strong>Android backup</strong>: WifiMe declares <code>android:allowBackup="false"</code> in its manifest, disabling Android cloud automatic backup for app data. On devices from some manufacturers, Android may still allow direct device-to-device (D2D) transfers despite this setting; this behavior depends on the manufacturer, the Android version, and the migration flow. This setting does not delete backup copies created previously.</li>
       </ul>
 
       <h3>2. Android Permissions</h3>
       <ul>
         <li><strong>Location (<code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>) and Nearby Wi-Fi Devices (<code>NEARBY_WIFI_DEVICES</code> on Android 13+)</strong>: requested strictly on demand when you manually trigger a Wi-Fi scan, as required by Android to return nearby Wi-Fi scan results (SSID, BSSID, RSSI, channel, frequency). WifiMe <strong>never</strong> tracks, records, or transmits GPS coordinates.</li>
-        <li><strong>Network &amp; Wi-Fi State (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code>)</strong>: used to read local network interface properties, trigger manual Wi-Fi scans, and perform user-initiated DNS benchmarks.</li>
+        <li><strong>Network &amp; Wi-Fi State (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code>)</strong>: used to read local network interface properties, trigger manual Wi-Fi scans, and run, on demand, the DNS queries and test connections described in section 3.</li>
         <li>WifiMe operates in read-only diagnostic mode and <strong>never</strong> automatically modifies Android Wi-Fi or DNS settings.</li>
       </ul>
 
       <h3>3. User-Initiated External Requests</h3>
+      <p>All requests below happen <strong>only when you start the corresponding action</strong>. They go directly from your device to third-party servers; none goes through WifiMe servers. As with any internet connection, those servers, your network, your carrier, and your VPN (if active) can observe technical information about the connection, such as your public IP address, the time, and the technical content of the request. WifiMe neither controls nor receives that data.</p>
       <ul>
-        <li><strong>DNS Queries</strong>: sends standard RFC 1035 DNS queries (UDP/TCP port 53) for the neutral test domain <code>example.com</code> directly to the DNS servers you select (Google, Cloudflare, Quad9, OpenDNS, AdGuard, or custom resolvers).</li>
-        <li><strong>Optional Public IP Lookup</strong>: executed only when you explicitly tap the lookup button in IP Information, querying <code>https://api64.ipify.org?format=json</code>.</li>
+        <li><strong>DNS Queries (DNS Analyzer)</strong>: sends standard DNS queries (UDP port 53, or TCP port 53 when UDP is unavailable) asking for the address of the neutral test domain <code>example.com</code>, directly to the servers of the default public providers (Google, Cloudflare, Quad9, OpenDNS, and AdGuard) and to any custom servers you add. The packets contain no personal data. Results are kept in the local history.</li>
+        <li><strong>Connection Diagnostics</strong>: when you run a diagnostic from Home or Analyze, the app (1) asks the <strong>DNS configured on your Android device</strong> (your network's or carrier's, or Private DNS or the VPN's when active) for the addresses of <code>example.com</code>, <code>wikipedia.org</code>, and <code>iana.org</code>, only to measure name resolution, without visiting those sites; the configured DNS server may log these queries; and (2) opens and closes test TCP connections to <code>1.1.1.1</code> (Cloudflare) and <code>8.8.8.8</code> (Google) on port 443, only to measure connection time. <strong>No content is sent</strong> over these connections. Cloudflare and Google can observe the connections and your IP address. It does not run without a connection or when Android reports a captive portal. Results are kept in the local history.</li>
+        <li><strong>Optional Public IP Lookup</strong>: executed <strong>only when you explicitly tap the lookup button</strong> in IP Information and confirm the consent prompt (which can be turned off in Settings), querying <code>https://api64.ipify.org?format=json</code>. That service receives the request and, by its nature, sees your public IP address, which is the information displayed. The result is not stored in the history.</li>
         <li><strong>Support Project (Stripe)</strong>: disabled by default. When enabled in authorized builds, opens an external Stripe-hosted link in the device browser without collecting card details in-app or granting digital perks.</li>
       </ul>
 
       <h3>4. Ads, Tracking, and Data Sharing</h3>
       <ul>
-        <li>No advertising SDKs, behavioral analytics, or hidden telemetry are included.</li>
-        <li>We do not sell, rent, or share personal data with third parties.</li>
+        <li>No advertising SDKs, tracking SDKs, behavioral analytics, or telemetry are included.</li>
+        <li>WifiMe does not sell, rent, or share your history or other data stored on your device with third parties. The only data exchanges with third parties are the user-initiated requests in section 3, within the limits described there.</li>
       </ul>
 
-      <h3>5. Contact &amp; Support</h3>
+      <h3>5. Data Deletion</h3>
+      <p>You can delete individual entries or clear all history at any time from the <strong>History</strong> tab, or uninstall the app to remove the local database from the device. Blocking new cloud backups does not remove copies created previously. On some devices, direct device-to-device (D2D) transfers may still occur according to the manufacturer's rules (section 1).</p>
+
+      <h3>6. Contact &amp; Support</h3>
       <p>Official support and privacy email: <strong>[PENDING CONFIRMATION BY LEGAL REPRESENTATIVE BEFORE PUBLICATION]</strong>.</p>
     </section>
   </main>
